@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도토리 숲 주방</title>
+<style>
+@font-face{font-family:j;src:url(jua.ttf)}
+*{box-sizing:border-box}body{margin:0;color:#623e27;font:20px j,sans-serif;background:#edb76d;min-height:100svh;display:flex;flex-direction:column}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:30px;background:#fff8de;box-shadow:0 4px #ba8044;padding:11px 21px;transition:.15s}button:hover{transform:translateY(-3px)}button:active{transform:translateY(3px)}header{position:absolute;top:22px;left:4%;right:4%;display:flex;align-items:center;gap:12px;z-index:2}strong{font-size:clamp(24px,3vw,43px);margin-right:auto;color:#714027;-webkit-text-stroke:7px #fff8d7;paint-order:stroke;text-shadow:0 5px #ce9858}b{color:#f5ac20}main{flex:1;min-height:470px;background:url(forest.svg) center/100% 100%;position:relative}
+#bear{position:absolute;bottom:11%;height:75%;left:50%;transform:translateX(-50%)}#say{position:absolute;right:calc(50% + min(17vh,18vw));top:37%;padding:18px 24px;background:#fffbe8;border-radius:28px;box-shadow:0 5px #78522b42;line-height:1.45}#say:after{content:'';position:absolute;right:-15px;bottom:24px;border:12px solid transparent;border-left:19px solid #fffbe8}small{display:block;color:#518438}
+#slots{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);display:flex;gap:9px}#slots button{width:58px;height:58px;padding:7px;border:3px dashed #bc8346;color:#c48d51;font-size:28px}#slots img{width:100%}
+footer{background:#fff6d9;border:6px solid #bc753d;border-radius:36px;padding:17px 28px 25px;width:min(96%,1160px);margin:0 auto 14px;box-shadow:0 6px #94532e,inset 0 0 0 4px white}nav,section{display:flex;align-items:center;gap:14px}nav{margin-bottom:14px;font-size:24px}nav span{font-size:17px;color:#936b46;margin-right:auto}nav button{background:none;box-shadow:none;padding:0;font-size:17px}#foods{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;flex:1}#foods button{padding:9px 2px;background:#ffebba;border-radius:18px;font-size:17px;box-shadow:0 3px #e9c78c}#foods img{width:65%;max-width:55px;display:block;margin:0 auto 6px}#foods .on{background:#dcf0a6;outline:3px solid #76ac45}.go{background:#609e39;color:white;box-shadow:0 5px #397338,inset 0 3px #97ce5c;font-size:24px;padding:18px 28px;text-shadow:0 2px #397338}
+dialog{border:5px solid #b97842;border-radius:30px;background:#fff8df;color:inherit;width:min(440px,94%);text-align:center;padding:26px}dialog::backdrop{background:#37281b70}h2{margin:10px}dialog b{font-size:32px}article{padding:12px;border-bottom:2px dashed #ecd1a3}dialog button{margin-top:18px}
+.busy{animation:shake .18s infinite alternate}@keyframes shake{to{rotate:2deg;translate:0 -7px}}
+@media(max-width:850px){header{top:12px;gap:6px}header button{padding:8px;font-size:15px}main{min-height:397px;background-size:max(100%,670px) 100%}#foods{grid-template-columns:repeat(5,1fr)}footer{padding:12px 14px 18px;margin-bottom:7px}#foods img{max-width:36px}#foods button{font-size:14px;padding:5px}section{display:block}.go{width:100%;margin-top:13px;padding:9px;font-size:21px}nav{font-size:19px;margin-bottom:9px}nav span,nav button{font-size:14px}#say{top:59px;right:50%;transform:translateX(50%);white-space:nowrap;padding:7px 14px;font-size:15px}#say:after,#say br,#say small{display:none}#bear{height:min(61%,78vw);bottom:14%}#slots button{width:47px;height:47px;padding:4px}#slots{bottom:2%}}
+</style>
+<header><strong>도토리 숲 주방</strong><button onclick="book()">📖 요리책 <span id="count"></span></button><button onclick="help()" aria-label="도움말">？</button></header>
+<main><img id="bear" src="chef.svg" alt="곰 셰프 보리"><div id="say"></div><div id="slots"></div></main>
+<footer><nav>식재료 바구니 <span id="num"></span><button onclick="resetFood()">↻ 비우기</button></nav><section><div id="foods"></div><button class="go" onclick="cook()">요리하기</button></section></footer>
+<dialog id="pop"></dialog>
+<script>
+const names='당근 버섯 토마토 감자 옥수수 생선 달걀 치즈 사과 딸기'.split(' '),pics='955 344 345 954 33d 41f 95a 9c0 34e 353'.split(' '),img=i=>'<img alt="" src="1f'+pics[i]+'.svg">'
+let chosen=[],busy=false,records=JSON.parse(localStorage.woodRecipes||'{}')
+function hint(s){say.innerHTML='<small>보리 셰프</small>'+s}
+function render(){
+count.textContent=Object.keys(records).length
+num.textContent=chosen.length+' / 4'
+foods.innerHTML=names.map((n,i)=>'<button aria-pressed="'+chosen.includes(i)+'" class="'+(chosen.includes(i)?'on':'')+'" onclick="pick('+i+')">'+img(i)+n+'</button>').join('')
+slots.innerHTML=Array.from({length:4},(_,k)=>{let i=chosen[k];return i==null?'<button disabled aria-label="빈 자리">+</button>':'<button aria-label="'+names[i]+' 빼기" onclick="pick('+i+')">'+img(i)+'</button>'}).join('')
+hint(['오늘은 뭘 만들어 볼까?<br> 재료를 2~4개 골라 줘!','한 가지 더 골라 줘!','좋아! 이제 요리해 볼까?','맛있는 냄새가 날 것 같아!','냄비가 가득 찼어!'][chosen.length])}
+function pick(i){if(busy)return;if(chosen.includes(i))chosen=chosen.filter(j=>j!==i);else if(chosen.length<4)chosen.push(i);else return hint('먼저 재료를 하나 빼 줘!');render()}
+function resetFood(){if(!busy){chosen=[];render()}}
+function modal(s,label='닫기'){pop.innerHTML=s+'<button onclick="pop.close()">'+label+'</button>';pop.showModal()}
+function help(){if(!busy)modal('<h2>보리의 요리 수첩</h2>재료를 2~4개 골라 요리해 봐!<p>잘 어울리는 짝이 많을수록 별이 늘어. 생선과 과일처럼 향이 부딪히면 별이 줄어들어.</p>토마토와 치즈, 사과와 딸기로 시작해 봐. 발견한 조합은 이 브라우저의 요리책에 자동으로 남아.')}
+const stars=n=>'<b>'+'★'.repeat(n)+'<span style="color:#dfd2b8">'+'★'.repeat(5-n)+'</span></b>'
+function book(){if(!busy)modal('<h2>나의 요리책</h2>'+(Object.values(records).sort((a,b)=>b.score-a.score).map(r=>'<article>'+r.title+'<br>'+stars(r.score)+'<small>'+r.list+'</small></article>').join('')||'<p>첫 요리를 만들면 여기에 기록돼!</p>'))}
+function evaluate(a){
+let has=i=>a.includes(i),fruit=has(8)||has(9),good=[],bad=[]
+for(let i of a)for(let j of a)if(i<j){
+let pair=names[i]+' + '+names[j]
+if('01 03 04 12 13 16 17 25 26 27 34 35 37 47 56 67 68 69 78 79 89'.split(' ').includes(''+i+j))good.push(pair)
+else if(j>=8&&[1,2,3,5].includes(i))bad.push(pair)}
+let score=Math.max(1,Math.min(5,2+good.length)-bad.length)
+let title=a.slice(0,2).map(i=>names[i]).join(' ')+(fruit?(has(7)?' 치즈 타르트':has(6)?' 팬케이크':' 샐러드'):has(6)?' 오믈렛':has(7)?' 그라탱':has(5)?' 매운탕':has(3)?' 포타주':' 스튜')
+return {title,score,list:a.map(i=>names[i]).join(' · '),tip:bad.length?bad[0]+'의 향이 부딪혀. 하나를 바꿔 볼까?':good.length?good[0]+'의 궁합이 좋아! '+(score===5?'숲속 최고의 한 접시야!':'어울리는 짝을 더 찾아봐!'):'조금 심심해. 치즈나 달걀을 곁들여 봐!'}}
+function cook(){if(busy)return;if(chosen.length<2)return hint('재료가 두 가지 이상 필요해!')
+busy=true;bear.className='busy';hint('보글보글… 맛있어져라!')
+setTimeout(()=>{let a=chosen.slice().sort(),r=evaluate(a),key=a.join(''),fresh=!records[key];records[key]=r
+busy=false;bear.className='';resetFood()
+let status=fresh?'새로운 요리 발견!':'다시 만든 요리'
+try{localStorage.woodRecipes=JSON.stringify(records)}catch{status='이번 화면에서만 저장돼요'}
+modal('<small>'+status+'</small><img width="115" src="1f'+(a.some(i=>i>=8)?'967':'372')+'.svg"><h2>'+r.title+'</h2>'+stars(r.score)+'<p>'+r.list+'</p>'+r.tip+'<br>','다시 요리하기')},1050)}
+render()
+</script></html>

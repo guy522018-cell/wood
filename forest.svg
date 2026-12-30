@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#88dce9"/><stop offset=".54" stop-color="#fff8ce"/></linearGradient>
+<g id="tree"><ellipse rx="112" ry="20" fill="#508842" opacity=".35"/><path fill="#965633" d="M-48 0Q-19-29-32-190H32Q19-29 48 0Z"/><path stroke="#bf7842" stroke-width="11" d="M-19-15L-14-130"/>
+<path fill="#428954" d="M-65-120C-200-98-205-228-140-258C-172-325-99-384-70-370C-40-462 91-427 99-346C179-344 177-263 155-247C237-154 132-85 77-116Q10-49-65-120"/>
+<g fill="#72b947"><circle cx="-100" cy="-222" r="80"/><circle cx="85" cy="-226" r="86"/><circle cy="-200" r="84"/><circle cy="-301" r="111"/></g>
+<path fill="#a4d748" d="M-157-256Q-175-355-85-366C-57-459 81-436 99-356Q163-351 157-278Q112-316 66-274Q3-222-57-273Q-113-301-157-256"/>
+<path stroke="#d2ea68" stroke-width="16" stroke-linecap="round" d="M-55-371l14 10m14-21 6-7m69 67 13-7M-111-222l16 9"/>
+<g fill="#ff6241" stroke="#b24d26" stroke-width="3"><circle cx="-73" cy="-252" r="21"/><circle cx="75" cy="-202" r="22"/><circle cx="44" cy="-345" r="19"/></g></g>
+<pattern id="flowers" width="205" height="114" patternUnits="userSpaceOnUse"><path stroke="#84ba43" stroke-width="6" fill="none" d="M28 55l6 7 7-12m98 47l4 7 6-8"/><path stroke="#fffbe3" stroke-width="11" stroke-linecap="round" d="M86 25h18m-9-9v18"/><circle cx="95" cy="25" r="6" fill="#ffbd38"/><circle cx="176" cy="66" r="6" fill="#fff48c"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v760H0z"/>
+<path fill="#fff" opacity=".85" d="M231 166q-5-37 53-37a62 62 0 01117-5q62-9 63 42ZM830 102q0-25 33-25a45 45 0 0186-3q45-6 46 28Z"/>
+<path fill="#83c9a3" d="M0 398Q216 66 498 319Q702 154 965 327Q1100 85 1440 250V600H0"/>
+<path fill="#6ab565" d="M0 421Q300 179 686 389Q860 208 1440 362V600H0"/>
+<path fill="#b5de5c" d="M0 361Q755 429 1440 340V760H0"/>
+<path fill="url(#flowers)" d="M0 400H1440V760H0"/>
+<path fill="#ffe1a0" d="M1082 397Q797 548 1300 760H950Q695 535 1022 397"/>
+<use href="#tree" transform="translate(286 419) scale(.69)"/><use href="#tree" transform="translate(1200 382) scale(.72)"/>
+<g stroke="#8d5133" stroke-width="9" stroke-linejoin="round"><rect x="926" y="264" width="253" height="166" rx="18" fill="#ffdf95"/><path fill="#ae6942" d="M1100 244v-94h41v110"/><path fill="#ed7240" d="M875 298Q947 231 1027 133Q1050 111 1076 133L1226 298Z"/><path fill="#72b7a0" d="M1015 428v-76a38 38 0 0176 0v76Z"/><circle cx="1051" cy="233" r="30" fill="#fff4bb"/><path d="M1021 233h60m-30-30v60"/></g>
+<use href="#tree" transform="translate(97 555) scale(1.42)"/><use href="#tree" transform="translate(1353 547) scale(1.38)"/>
+<path fill="#e6a45a" stroke="#93542e" stroke-width="10" d="M259 525H1181L1460 760H-20Z"/>
+<path stroke="#bc7541" stroke-width="5" d="M197 580H1243M114 650H1326M21 730H1419"/>
+</svg>
