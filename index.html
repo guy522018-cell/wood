@@ -19,8 +19,26 @@ body.field{overflow:hidden}
 #foods button:disabled{opacity:.4;cursor:default}
 header{pointer-events:none}header button{pointer-events:auto}
 @media(max-width:600px){body:not(.field) strong{display:none}#hud button{font-size:16px;padding:12px}#message{font-size:14px}}
+
+button{touch-action:manipulation}
+#pop input{font:16px monospace;border:2px solid #ceae78;border-radius:12px;padding:12px;width:100%}
+#pop{overflow-wrap:anywhere;max-height:88dvh}
+#pop button{margin:10px 3px;padding:10px 14px}
+#pop code{display:block;user-select:all;background:#fff;padding:12px;border-radius:12px;font-size:17px}
+#account{color:#236549}
+@media(max-width:700px){
+header{left:8px;right:8px;gap:4px;justify-content:space-between}
+header button{font-size:14px;min-height:42px;padding:7px}
+header strong{font-size:18px}
+#hud{bottom:calc(16px + env(safe-area-inset-bottom));gap:6px}
+#hud button{min-height:48px}#message{bottom:calc(78px + env(safe-area-inset-bottom))}
+#foods button{font-size:13px}#foods img{width:34px}
+#say{top:64px}
+}
+@media(max-width:375px){header strong{display:none}}
+@media(max-height:510px){#hud{bottom:8px}#message{bottom:66px}header{top:6px}}
 </style><body class="field"><div id="outside"><canvas id="mapView"></canvas><div id="message"></div><div id="hud"><button id="bagBtn"></button><button id="action"></button><button id="homeBtn">주방 찾기</button></div></div>
-<header><button id="leave" onclick="outsideAgain()">← 숲으로</button><strong>도토리 숲 주방</strong><button onclick="book()">📖 요리책 <span id="count"></span></button><button onclick="help()" aria-label="도움말">？</button></header>
+<header><button id="leave" onclick="outsideAgain()">← 숲으로</button><strong>도토리 숲 주방</strong><button id="account">로그인</button><button onclick="book()">📖 요리책 <span id="count"></span></button><button onclick="help()" aria-label="도움말">？</button></header>
 <main><img id="bear" src="chef.svg" alt="곰 셰프 보리"><div id="say"></div><div id="slots"></div></main>
 <footer><nav>식재료 바구니 <span id="num"></span><button onclick="resetFood()">↻ 비우기</button></nav><section><div id="foods"></div><button class="go" onclick="cook()">요리하기</button></section></footer>
 <dialog id="pop"></dialog>
@@ -54,6 +72,6 @@ busy=true;bear.className='busy';hint('보글보글… 맛있어져라!')
 setTimeout(()=>{let a=chosen.slice().sort(),r=evaluate(a),key=a.join(''),fresh=!records[key];records[key]=r
 a.forEach(i=>bag[i]--);saveField();busy=false;bear.className='';resetFood()
 let status=fresh?'새로운 요리 발견!':'다시 만든 요리'
-try{localStorage.woodRecipes=JSON.stringify(records)}catch{status='이번 화면에서만 저장돼요'}
+
 modal('<small>'+status+'</small><img width="115" src="1f'+(a.some(i=>i>=8)?'967':'372')+'.svg"><h2>'+r.title+'</h2>'+stars(r.score)+'<p>'+r.list+'</p>'+r.tip+'<br>','다시 요리하기')},1050)}
-</script><script src="field.js"></script></html>
+</script><script src="field.js"></script><script src="cloud.js"></script></html>

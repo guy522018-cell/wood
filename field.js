@@ -1,5 +1,5 @@
 const saved=JSON.parse(localStorage.woodField||'{}'),bag=saved.bag||Array(10).fill(0),ready=saved.ready||{}
-function saveField(){localStorage.woodField=JSON.stringify({bag,ready})}
+
 const world=document.createElement('canvas')
 world.width=2000;world.height=1400
 let c=world.getContext('2d'),seed=42
@@ -126,4 +126,4 @@ function frame(t){
  oval(x,y,39,12,'#59733566')
  c.drawImage(hero,x-52,y-99-(len?Math.abs(Math.sin(t/90))*9:Math.sin(t/450)*2),104,104)
 }
-render();requestAnimationFrame(frame)
+
