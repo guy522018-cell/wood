@@ -1,12 +1,12 @@
 const account=document.querySelector('#account')
 let session=JSON.parse(localStorage.woodSession||'null'),sending=false,conflict=false
-function snapshot(){return {bag:[...bag],ready:{...ready},recipes:Object.keys(records)}}
+function snapshot(){return {bag:[...bag],ready:{...ready},recipes:Object.keys(records),best:Object.fromEntries(Object.entries(records).map(([k,r])=>[k,[r.score,r.method||0]]))}}
 function restore(data){
  bag.splice(0,10,...names.map((_,i)=>Math.max(0,Number(data.bag[i])||0)))
  for(const key in ready)delete ready[key]
  for(const s of sites)if(Number(data.ready[s]))ready[s]=Number(data.ready[s])
  records={}
- for(const key of data.recipes)if(/^[0-9]{2,4}$/.test(key))records[key]=evaluate(key.split('').map(Number))
+ for(const key of data.recipes)if(/^[0-9]{2,4}$/.test(key))records[key]=savedDish(key,data.best?.[key])
  chosen=[];goal=null;render()
 }
 async function rpc(token,expected,payload){

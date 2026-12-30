@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도토리 숲 주방</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="cook.css"><title>도토리 숲 주방</title>
 <style>
 @font-face{font-family:j;src:url(jua.ttf)}
 *{box-sizing:border-box}body{margin:0;color:#623e27;font:20px j,sans-serif;background:#edb76d;min-height:100svh;display:flex;flex-direction:column}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:30px;background:#fff8de;box-shadow:0 4px #ba8044;padding:11px 21px;transition:.15s}button:hover{transform:translateY(-3px)}button:active{transform:translateY(3px)}header{position:absolute;top:22px;left:4%;right:4%;display:flex;align-items:center;gap:12px;z-index:2}strong{font-size:clamp(24px,3vw,43px);margin-right:auto;color:#714027;-webkit-text-stroke:7px #fff8d7;paint-order:stroke;text-shadow:0 5px #ce9858}b{color:#f5ac20}main{flex:1;min-height:470px;background:url(forest.svg) center/100% 100%;position:relative}
@@ -55,7 +55,7 @@ hint(['오늘은 뭘 만들어 볼까?<br> 재료를 2~4개 골라 줘!','한 �
 function pick(i){if(busy||!bag[i])return;if(chosen.includes(i))chosen=chosen.filter(j=>j!==i);else if(chosen.length<4)chosen.push(i);else return hint('먼저 재료를 하나 빼 줘!');render()}
 function resetFood(){if(!busy){chosen=[];render()}}
 function modal(s,label='닫기'){pop.innerHTML=s+'<button onclick="pop.close()">'+label+'</button>';pop.showModal()}
-function help(){if(document.body.classList.contains('field'))return modal('<h2>도토리 숲 산책</h2>땅을 누르거나 방향키 · WASD로 걸어 봐.<p>재료를 누르면 보리가 다가가서 채집해. 가까이서 스페이스바를 눌러도 돼. 수확한 자리는 30초 뒤에 다시 자라.</p>서쪽은 숲, 동쪽은 밭과 연못, 남쪽은 목장이야. 서로 다른 재료를 두 가지 이상 모아 빨간 지붕 주방으로 돌아가자!');if(!busy)modal('<h2>보리의 요리 수첩</h2>재료를 2~4개 골라 요리해 봐!<p>잘 어울리는 짝이 많을수록 별이 늘어. 생선과 과일처럼 향이 부딪히면 별이 줄어들어.</p>토마토와 치즈, 사과와 딸기로 시작해 봐. 발견한 조합은 이 브라우저의 요리책에 자동으로 남아.')}
+function help(){if(document.body.classList.contains('field'))return modal('<h2>도토리 숲 산책</h2>땅을 누르거나 방향키 · WASD로 걸어 봐.<p>재료를 누르면 보리가 다가가서 채집해. 가까이서 스페이스바를 눌러도 돼. 수확한 자리는 30초 뒤에 다시 자라.</p>서쪽은 숲, 동쪽은 밭과 연못, 남쪽은 목장이야. 서로 다른 재료를 두 가지 이상 모아 빨간 지붕 주방으로 돌아가자!');if(!busy)modal('<h2>보리의 요리 수첩</h2>재료를 2~4개 골라 점선을 따라 썰고, 끓이거나 구워 봐! 조리 솜씨로 별을 더 받을 수 있어. 요리책에는 조합별 최고 점수가 남아.<p>잘 어울리는 짝이 많을수록 별이 늘어. 생선과 과일처럼 향이 부딪히면 별이 줄어들어.</p>토마토와 치즈, 사과와 딸기로 시작해 봐. 발견한 조합은 이 브라우저의 요리책에 자동으로 남아.')}
 const stars=n=>'<b>'+'★'.repeat(n)+'<span style="color:#dfd2b8">'+'☆'.repeat(5-n)+'</span></b>'
 function book(){if(!busy)modal('<h2>나의 요리책</h2>'+(Object.values(records).sort((a,b)=>b.score-a.score).map(r=>'<article>'+r.title+'<br>'+stars(r.score)+'<small>'+r.list+'</small></article>').join('')||'<p>첫 요리를 만들면 여기에 기록돼!</p>'))}
 function evaluate(a){
@@ -67,11 +67,4 @@ else if(j>=8&&[1,2,3,5].includes(i))bad.push(pair)}
 let score=Math.max(1,Math.min(5,2+good.length)-bad.length)
 let title=a.slice(0,2).map(i=>names[i]).join(' ')+(fruit?(has(7)?' 치즈 타르트':has(6)?' 팬케이크':' 샐러드'):has(6)?' 오믈렛':has(7)?' 그라탱':has(5)?' 매운탕':has(3)?' 포타주':' 스튜')
 return {title,score,list:a.map(i=>names[i]).join(' · '),tip:bad.length?bad[0]+'의 향이 부딪혀. 하나를 바꿔 볼까?':good.length?good[0]+'의 궁합이 좋아! '+(score===5?'숲속 최고의 한 접시야!':'어울리는 짝을 더 찾아봐!'):'조금 심심해. 치즈나 달걀을 곁들여 봐!'}}
-function cook(){if(busy)return;if(chosen.length<2)return hint('재료가 두 가지 이상 필요해!')
-busy=true;bear.className='busy';hint('보글보글… 맛있어져라!')
-setTimeout(()=>{let a=chosen.slice().sort(),r=evaluate(a),key=a.join(''),fresh=!records[key];records[key]=r
-a.forEach(i=>bag[i]--);saveField();busy=false;bear.className='';resetFood()
-let status=fresh?'새로운 요리 발견!':'다시 만든 요리'
-
-modal('<small>'+status+'</small><img width="115" src="1f'+(a.some(i=>i>=8)?'967':'372')+'.svg"><h2>'+r.title+'</h2>'+stars(r.score)+'<p>'+r.list+'</p>'+r.tip+'<br>','다시 요리하기')},1050)}
-</script><script src="field.js"></script><script src="cloud.js"></script></html>
+</script><script src="cook.js"></script><script src="field.js"></script><script src="cloud.js"></script></html>
