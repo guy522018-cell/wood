@@ -9,7 +9,18 @@ dialog{border:5px solid #b97842;border-radius:30px;background:#fff8df;color:inhe
 .busy{animation:shake .18s infinite alternate}@keyframes shake{to{rotate:2deg;translate:0 -7px}}
 @media(max-width:850px){header{top:12px;gap:6px}header button{padding:8px;font-size:15px}main{min-height:397px;background-size:max(100%,670px) 100%}#foods{grid-template-columns:repeat(5,1fr)}footer{padding:12px 14px 18px;margin-bottom:7px}#foods img{max-width:36px}#foods button{font-size:14px;padding:5px}section{display:block}.go{width:100%;margin-top:13px;padding:9px;font-size:21px}nav{font-size:19px;margin-bottom:9px}nav span,nav button{font-size:14px}#say{top:59px;right:50%;transform:translateX(50%);white-space:nowrap;padding:7px 14px;font-size:15px}#say:after,#say br,#say small{display:none}#bear{height:min(61%,78vw);bottom:14%}#slots button{width:47px;height:47px;padding:4px}#slots{bottom:2%}}
 </style>
-<header><strong>도토리 숲 주방</strong><button onclick="book()">📖 요리책 <span id="count"></span></button><button onclick="help()" aria-label="도움말">？</button></header>
+<style>
+body.field{overflow:hidden}
+.field main,.field footer,body:not(.field) #outside,.field #leave{display:none}
+#outside,canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+#hud{position:absolute;bottom:22px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#hud button{padding:12px 19px}#action{background:#327c4d;color:white;box-shadow:0 4px #225434}
+#message{position:absolute;bottom:90px;left:50%;translate:-50% 0;background:#543b26de;color:white;border-radius:24px;padding:9px 17px;font-size:17px;white-space:nowrap;pointer-events:none}
+#foods button:disabled{opacity:.4;cursor:default}
+header{pointer-events:none}header button{pointer-events:auto}
+@media(max-width:600px){body:not(.field) strong{display:none}#hud button{font-size:16px;padding:12px}#message{font-size:14px}}
+</style><body class="field"><div id="outside"><canvas id="mapView"></canvas><div id="message"></div><div id="hud"><button id="bagBtn"></button><button id="action"></button><button id="homeBtn">주방 찾기</button></div></div>
+<header><button id="leave" onclick="outsideAgain()">← 숲으로</button><strong>도토리 숲 주방</strong><button onclick="book()">📖 요리책 <span id="count"></span></button><button onclick="help()" aria-label="도움말">？</button></header>
 <main><img id="bear" src="chef.svg" alt="곰 셰프 보리"><div id="say"></div><div id="slots"></div></main>
 <footer><nav>식재료 바구니 <span id="num"></span><button onclick="resetFood()">↻ 비우기</button></nav><section><div id="foods"></div><button class="go" onclick="cook()">요리하기</button></section></footer>
 <dialog id="pop"></dialog>
@@ -20,14 +31,14 @@ function hint(s){say.innerHTML='<small>보리 셰프</small>'+s}
 function render(){
 count.textContent=Object.keys(records).length
 num.textContent=chosen.length+' / 4'
-foods.innerHTML=names.map((n,i)=>'<button aria-pressed="'+chosen.includes(i)+'" class="'+(chosen.includes(i)?'on':'')+'" onclick="pick('+i+')">'+img(i)+n+'</button>').join('')
+foods.innerHTML=names.map((n,i)=>'<button '+(bag[i]?'':'disabled')+' aria-pressed="'+chosen.includes(i)+'" class="'+(chosen.includes(i)?'on':'')+'" onclick="pick('+i+')">'+img(i)+n+' ×'+bag[i]+'</button>').join('')
 slots.innerHTML=Array.from({length:4},(_,k)=>{let i=chosen[k];return i==null?'<button disabled aria-label="빈 자리">+</button>':'<button aria-label="'+names[i]+' 빼기" onclick="pick('+i+')">'+img(i)+'</button>'}).join('')
 hint(['오늘은 뭘 만들어 볼까?<br> 재료를 2~4개 골라 줘!','한 가지 더 골라 줘!','좋아! 이제 요리해 볼까?','맛있는 냄새가 날 것 같아!','냄비가 가득 찼어!'][chosen.length])}
-function pick(i){if(busy)return;if(chosen.includes(i))chosen=chosen.filter(j=>j!==i);else if(chosen.length<4)chosen.push(i);else return hint('먼저 재료를 하나 빼 줘!');render()}
+function pick(i){if(busy||!bag[i])return;if(chosen.includes(i))chosen=chosen.filter(j=>j!==i);else if(chosen.length<4)chosen.push(i);else return hint('먼저 재료를 하나 빼 줘!');render()}
 function resetFood(){if(!busy){chosen=[];render()}}
 function modal(s,label='닫기'){pop.innerHTML=s+'<button onclick="pop.close()">'+label+'</button>';pop.showModal()}
-function help(){if(!busy)modal('<h2>보리의 요리 수첩</h2>재료를 2~4개 골라 요리해 봐!<p>잘 어울리는 짝이 많을수록 별이 늘어. 생선과 과일처럼 향이 부딪히면 별이 줄어들어.</p>토마토와 치즈, 사과와 딸기로 시작해 봐. 발견한 조합은 이 브라우저의 요리책에 자동으로 남아.')}
-const stars=n=>'<b>'+'★'.repeat(n)+'<span style="color:#dfd2b8">'+'★'.repeat(5-n)+'</span></b>'
+function help(){if(document.body.classList.contains('field'))return modal('<h2>도토리 숲 산책</h2>땅을 누르거나 방향키 · WASD로 걸어 봐.<p>재료를 누르면 보리가 다가가서 채집해. 가까이서 스페이스바를 눌러도 돼. 수확한 자리는 30초 뒤에 다시 자라.</p>서쪽은 숲, 동쪽은 밭과 연못, 남쪽은 목장이야. 서로 다른 재료를 두 가지 이상 모아 빨간 지붕 주방으로 돌아가자!');if(!busy)modal('<h2>보리의 요리 수첩</h2>재료를 2~4개 골라 요리해 봐!<p>잘 어울리는 짝이 많을수록 별이 늘어. 생선과 과일처럼 향이 부딪히면 별이 줄어들어.</p>토마토와 치즈, 사과와 딸기로 시작해 봐. 발견한 조합은 이 브라우저의 요리책에 자동으로 남아.')}
+const stars=n=>'<b>'+'★'.repeat(n)+'<span style="color:#dfd2b8">'+'☆'.repeat(5-n)+'</span></b>'
 function book(){if(!busy)modal('<h2>나의 요리책</h2>'+(Object.values(records).sort((a,b)=>b.score-a.score).map(r=>'<article>'+r.title+'<br>'+stars(r.score)+'<small>'+r.list+'</small></article>').join('')||'<p>첫 요리를 만들면 여기에 기록돼!</p>'))}
 function evaluate(a){
 let has=i=>a.includes(i),fruit=has(8)||has(9),good=[],bad=[]
@@ -41,9 +52,8 @@ return {title,score,list:a.map(i=>names[i]).join(' · '),tip:bad.length?bad[0]+'
 function cook(){if(busy)return;if(chosen.length<2)return hint('재료가 두 가지 이상 필요해!')
 busy=true;bear.className='busy';hint('보글보글… 맛있어져라!')
 setTimeout(()=>{let a=chosen.slice().sort(),r=evaluate(a),key=a.join(''),fresh=!records[key];records[key]=r
-busy=false;bear.className='';resetFood()
+a.forEach(i=>bag[i]--);saveField();busy=false;bear.className='';resetFood()
 let status=fresh?'새로운 요리 발견!':'다시 만든 요리'
 try{localStorage.woodRecipes=JSON.stringify(records)}catch{status='이번 화면에서만 저장돼요'}
 modal('<small>'+status+'</small><img width="115" src="1f'+(a.some(i=>i>=8)?'967':'372')+'.svg"><h2>'+r.title+'</h2>'+stars(r.score)+'<p>'+r.list+'</p>'+r.tip+'<br>','다시 요리하기')},1050)}
-render()
-</script></html>
+</script><script src="field.js"></script></html>
